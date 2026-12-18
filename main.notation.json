@@ -1,0 +1,402 @@
+{
+  "labels": {
+    "eq:average": [
+      "7",
+      "7",
+      "equation.4.7"
+    ],
+    "eq:back": [
+      "13",
+      "11",
+      "equation.6.13"
+    ],
+    "eq:derivative": [
+      "4",
+      "5",
+      "equation.3.4"
+    ],
+    "eq:diff": [
+      "6",
+      "7",
+      "equation.4.6"
+    ],
+    "eq:exp": [
+      "9",
+      "9",
+      "equation.5.9"
+    ],
+    "eq:heat": [
+      "1",
+      "1",
+      "equation.1.1"
+    ],
+    "eq:loads": [
+      "2",
+      "3",
+      "equation.2.2"
+    ],
+    "eq:mass": [
+      "11",
+      "10",
+      "equation.5.11"
+    ],
+    "eq:mix": [
+      "14",
+      "12",
+      "equation.6.14"
+    ],
+    "eq:witness": [
+      "3",
+      "4",
+      "equation.3.3"
+    ],
+    "n:arm": [
+      "2",
+      "3",
+      "section*.8"
+    ],
+    "n:back": [
+      "6",
+      "11",
+      "section*.46"
+    ],
+    "n:big": [
+      "6",
+      "11",
+      "section*.41"
+    ],
+    "n:bilayer": [
+      "1",
+      "1",
+      "section*.1"
+    ],
+    "n:coarse": [
+      "7",
+      "13",
+      "section*.59"
+    ],
+    "n:columns": [
+      "5",
+      "10",
+      "section*.37"
+    ],
+    "n:control": [
+      "6",
+      "12",
+      "section*.50"
+    ],
+    "n:corners": [
+      "7",
+      "13",
+      "section*.57"
+    ],
+    "n:critical": [
+      "1",
+      "1",
+      "section*.2"
+    ],
+    "n:delta": [
+      "3",
+      "5",
+      "section*.19"
+    ],
+    "n:densities": [
+      "5",
+      "8",
+      "section*.28"
+    ],
+    "n:distance": [
+      "1",
+      "1",
+      "section*.3"
+    ],
+    "n:empty": [
+      "7",
+      "12",
+      "section*.52"
+    ],
+    "n:explore": [
+      "3",
+      "5",
+      "section*.18"
+    ],
+    "n:expo": [
+      "5",
+      "9",
+      "section*.33"
+    ],
+    "n:flow": [
+      "5",
+      "10",
+      "section*.40"
+    ],
+    "n:forward": [
+      "5",
+      "9",
+      "section*.35"
+    ],
+    "n:graph": [
+      "2",
+      "2",
+      "section*.5"
+    ],
+    "n:graphdist": [
+      "2",
+      "3",
+      "section*.6"
+    ],
+    "n:group": [
+      "6",
+      "12",
+      "section*.47"
+    ],
+    "n:incoming": [
+      "5",
+      "9",
+      "section*.36"
+    ],
+    "n:infinite": [
+      "2",
+      "4",
+      "section*.10"
+    ],
+    "n:influence": [
+      "3",
+      "5",
+      "section*.16"
+    ],
+    "n:labels": [
+      "5",
+      "8",
+      "section*.30"
+    ],
+    "n:machine": [
+      "7",
+      "13",
+      "section*.54"
+    ],
+    "n:mark": [
+      "2",
+      "3",
+      "section*.7"
+    ],
+    "n:meantrials": [
+      "2",
+      "4",
+      "section*.12"
+    ],
+    "n:noring": [
+      "3",
+      "5",
+      "section*.17"
+    ],
+    "n:part": [
+      "7",
+      "13",
+      "section*.58"
+    ],
+    "n:path": [
+      "3",
+      "4",
+      "section*.14"
+    ],
+    "n:poisson": [
+      "5",
+      "9",
+      "section*.31"
+    ],
+    "n:powers": [
+      "6",
+      "12",
+      "section*.48"
+    ],
+    "n:qualifies": [
+      "6",
+      "11",
+      "section*.44"
+    ],
+    "n:records": [
+      "3",
+      "4",
+      "section*.13"
+    ],
+    "n:round": [
+      "5",
+      "9",
+      "section*.32"
+    ],
+    "n:rule": [
+      "6",
+      "11",
+      "section*.43"
+    ],
+    "n:simulation": [
+      "7",
+      "14",
+      "section*.62"
+    ],
+    "n:site": [
+      "5",
+      "8",
+      "section*.25"
+    ],
+    "n:sitegraphs": [
+      "7",
+      "13",
+      "section*.56"
+    ],
+    "n:small": [
+      "5",
+      "8",
+      "section*.27"
+    ],
+    "n:sub": [
+      "4",
+      "8",
+      "section*.23"
+    ],
+    "n:sum": [
+      "3",
+      "5",
+      "section*.20"
+    ],
+    "n:super": [
+      "4",
+      "8",
+      "section*.24"
+    ],
+    "n:symmetry": [
+      "7",
+      "13",
+      "section*.60"
+    ],
+    "n:theta": [
+      "1",
+      "1",
+      "section*.4"
+    ],
+    "n:tree": [
+      "4",
+      "7",
+      "section*.21"
+    ],
+    "n:trials": [
+      "2",
+      "4",
+      "section*.11"
+    ],
+    "n:upper": [
+      "5",
+      "10",
+      "section*.38"
+    ],
+    "n:volume": [
+      "3",
+      "4",
+      "section*.15"
+    ],
+    "n:weightedderivative": [
+      "4",
+      "7",
+      "section*.22"
+    ],
+    "sec:checks": [
+      "7",
+      "12",
+      "section.7"
+    ],
+    "sec:columns": [
+      "5",
+      "8",
+      "section.5"
+    ],
+    "sec:faces": [
+      "6",
+      "11",
+      "section.6"
+    ],
+    "sec:general": [
+      "2",
+      "2",
+      "section.2"
+    ],
+    "sec:records": [
+      "3",
+      "4",
+      "section.3"
+    ],
+    "sec:results": [
+      "1",
+      "1",
+      "section.1"
+    ],
+    "sec:sharp": [
+      "4",
+      "7",
+      "section.4"
+    ],
+    "tab:rounding": [
+      "1",
+      "9",
+      "table.1"
+    ],
+    "thm:bilayer": [
+      "1",
+      "2",
+      "theorem.1"
+    ],
+    "thm:general": [
+      "2",
+      "3",
+      "theorem.2"
+    ]
+  },
+  "pdf": "e1ebb86395714acd7d6ae4eeca982aebb89dd1cf1cdde1ca94e69beceabcedc8",
+  "review": {
+    "items": {
+      "70:H_j": {
+        "reason": "The same partial sum of arm probabilities as H_n, with endpoint j.",
+        "row": 74
+      },
+      "70:H_{n+1}": {
+        "reason": "The partial sum H evaluated through index n, with upper parameter n+1.",
+        "row": 74
+      },
+      "70:a_{k_x(s)}": {
+        "reason": "The integer lower numerator a_k uses the neighbor count k_x(s) in row 100.",
+        "row": 105
+      },
+      "70:b_{k_x(s)}": {
+        "reason": "The integer upper numerator b_k uses the neighbor count k_x(s) in row 100.",
+        "row": 104
+      },
+      "70:e^T": {
+        "reason": "The reciprocal of the no-ring probability in row 68, with the horizon T in row 32.",
+        "row": 13
+      },
+      "70:e^t": {
+        "reason": "This is the real exponential at the nonnegative argument of row 108. The Taylor bounds in row 111 serve just this function.",
+        "row": 13
+      },
+      "70:e^{TM_+}": {
+        "reason": "The exponential combines the time horizon in row 32 with the outgoing row sum in row 39. It is the exponential series for the total path weight.",
+        "row": 13
+      },
+      "70:target-row-10@eq:heat": {
+        "reason": "Equation (1) sums over y adjacent to x. The very next sentence explicitly defines y adjacent to x and uses both variables.",
+        "row": 10
+      },
+      "70:target-row-13@eq:heat": {
+        "reason": "Equation (1) uses the exponential function denoted exp. The sentence immediately after the display identifies e as its base.",
+        "row": 13
+      },
+      "70:u_j": {
+        "reason": "The largest arm probability among the orbit representatives with the distance n set equal to the running summation index j.",
+        "row": 42
+      }
+    },
+    "source": "8e3e024f892c60c3d16ee7e2fbcc05f1d9c9524f469d245bd61516770001df17"
+  },
+  "source": "8e3e024f892c60c3d16ee7e2fbcc05f1d9c9524f469d245bd61516770001df17",
+  "version": "1.0"
+}

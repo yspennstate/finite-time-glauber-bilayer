@@ -1,0 +1,1520 @@
+\documentclass[11pt]{article}
+\ifdefined\XeTeXversion
+\else
+ \usepackage[T1]{fontenc}
+ \usepackage[utf8]{inputenc}
+ \usepackage{lmodern}
+ \ifdefined\pdfgentounicode\pdfgentounicode=1\fi
+\fi
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\setlength{\emergencystretch}{1.5em}
+\usepackage[margin=1in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[section]{placeins}
+\tikzset{every picture/.style={font=\small,line cap=round,line join=round},
+ peg/.style={circle,fill=white,draw=black,inner sep=1.65pt},
+ fullnode/.style={circle,fill=black,draw=black,inner sep=1.95pt},
+ requestarr/.style={-{Stealth[length=2mm]},line width=.75pt,draw=black},
+ activepath/.style={draw=black,line width=1.35pt},
+ gridedge/.style={draw=black!55,line width=.5pt},
+ miss/.style={draw=black,densely dashed,line width=.8pt}}
+\usepackage[hidelinks,pdftitle={Sharpness in the initial density for finite-time Glauber percolation on a bilayer},pdfauthor={Yitzchak Shmalo}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathbb P}
+\title{Sharpness in the initial density for finite-time Glauber percolation on a bilayer}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research in partnership with Axia through the BRAG Research Partnership.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider rate-one Glauber dynamics on two copies of the square
+lattice joined by vertical edges. The initial spins are independent
+with plus density \(p\). At a ring the probability of plus is
+\(1/(1+\exp(-s/2))\), where \(s\) is the sum of the five neighboring
+spins. At time one the critical initial density for plus percolation
+lies between \(0.075\) and \(0.994\). Below it the probability of
+reaching distance \(n\) from the origin decays exponentially in \(n\).
+Above it the probability of an infinite connection grows at least
+linearly in the excess density. The two qualitative bounds follow
+from a decision tree argument for increasing updates on graphs with
+finitely many vertex orbits. A ring may request spins arbitrarily far
+away, provided the expected numbers of requests made and received
+are uniformly bounded. For the bilayer we prove the numerical bounds
+by finite integer calculations. One compares the law of nine
+occupied columns with independent percolation. The other joins
+components across the faces of adjacent tiles.
+\end{abstract}
+
+\noindent\emph{Keywords.} Percolation, Glauber dynamics, sharpness,
+decision trees, stochastic domination, slabs.
+
+\section{The phase transition}\label{sec:results}
+
+\phantomsection\label{n:bilayer}
+Consider the bilayer \(G_2=\Z^2\times\{0,1\}\) with nearest-neighbor
+edges in each layer and a vertical edge in each column.
+Write \(o=(0,0,0)\). At time zero the spins
+\(\sigma(x)\in\{-1,+1\}\), \(x\in G_2\), are independent with
+plus probability \(p\in[0,1]\). Each vertex has a rate-one Poisson
+clock. At a ring the spin becomes plus with probability
+\begin{equation}\label{eq:heat}
+ h(s)=\frac{1}{1+\exp(-s/2)},\qquad
+ s=\sum_{y\sim x}\sigma(y).
+\end{equation}
+Here \(y\sim x\) means that \(y\) is adjacent to \(x\), and
+\(\exp\) is the exponential function with base \(e\). Read the
+spins just before the ring. Otherwise the spin becomes minus.
+Use independent clocks and independent uniform marks, independent
+also of the initial spins. The observation time is one.
+
+\phantomsection\label{n:critical}
+Write \(\PP_p\) for this law. Connectivity always refers to the
+field at the observation time. We write \(x\leftrightarrow A\)
+if a path of plus vertices joins \(x\) to the set \(A\), and
+\(x\leftrightarrow\infty\) if \(x\) lies in an infinite plus component.
+A single plus vertex is a path of length zero.
+\phantomsection\label{n:distance}
+For a vertex \(x=(x_1,x_2,x_3)\) set
+\(r(x)=\max(|x_1|,|x_2|)\) and \(L_n=\{x:r(x)=n\}\).
+\phantomsection\label{n:theta}
+Define
+\[
+ \theta(p)=\PP_p(o\leftrightarrow\infty),\qquad
+ p_c=\inf\{p\in[0,1]:\theta(p)>0\}.
+\]
+
+\begin{theorem}\label{thm:bilayer}
+For the dynamics \eqref{eq:heat} on \(G_2\) at time one,
+\[
+ \frac3{40}\le p_c\le \frac{497}{500} .
+\]
+For each \(0\le p<p_c\) there is a \(c(p)>0\) such that
+\(\PP_p(o\leftrightarrow L_n)\le\exp(-c(p)n)\) for every
+integer \(n\ge1\). There is a \(b_*>0\) such that
+\(\theta(p)\ge b_*(p-p_c)\) for \(p_c<p\le1\).
+\end{theorem}
+
+Both ends of the interval matter here. Even at \(p=0\) a ring can
+create a plus spin, and at \(p=1\) a ring can destroy one.
+Freezing the exterior of a finite tile gives two independent-tile
+comparisons. For the lower bound we must control the joint law of
+the occupied columns. For example, two columns with the same
+marginal probability can be perfectly correlated. A bound on that
+probability alone would give no independent comparison. Figure~\ref{fig:layers} illustrates the projection.
+We check a transport of the entire law on nine columns. The upper bound uses
+a different tile and a condition that joins neighboring components
+across their common face. The numerical bounds use finite integer
+calculations. Sections~\ref{sec:columns} and~\ref{sec:faces} give
+the recurrences and checks.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \z in {0,1}{
+ \foreach \j in {0,1,2}{
+  \draw[gridedge] (.45*\j,.36*\j+1.55*\z)--(3+.45*\j,.36*\j+1.55*\z);
+ }
+ \foreach \i in {0,1,2,3}{
+  \draw[gridedge] (\i,1.55*\z)--(\i+.9,1.55*\z+.72);
+ }
+}
+\foreach \j in {0,1,2}{
+ \foreach \i in {0,1,2,3}{
+  \draw[black!40,dashed] (\i+.45*\j,.36*\j)--++(0,1.55);
+  \foreach \z in {0,1}{\node[peg] at (\i+.45*\j,.36*\j+1.55*\z) {};}
+ }
+}
+\draw[activepath] (0,0)--(1,0)--(1.45,.36)--(1.45,1.91)--(2.45,1.91)--(3.45,1.91);
+\foreach \i/\j in {0/0,1/0,1.45/.36,1.45/1.91,2.45/1.91,3.45/1.91}{
+ \node[fullnode] at (\i,\j){};
+}
+\draw[requestarr] (4.6,1.14)--(6.2,1.14);
+\node[above] at (5.4,1.14) {project};
+\begin{scope}[shift={(7,0.14)}]
+ \foreach \i in {0,1,2,3}{\draw[gridedge] (\i,0)--(\i,2);}
+ \foreach \j in {0,1,2}{\draw[gridedge] (0,\j)--(3,\j);}
+ \foreach \i in {0,1,2,3}{\foreach \j in {0,1,2}{\node[peg] at (\i,\j){};}}
+ \draw[activepath] (0,0)--(1,0)--(1,1)--(3,1);
+ \foreach \i/\j in {0/0,1/0,1/1,2/1,3/1}{\node[fullnode] at (\i,\j){};}
+\end{scope}
+\node at (1.95,-.53) {Six vertices in two layers};
+\node at (8.5,-.53) {Five occupied columns};
+\end{tikzpicture}
+\caption[Projecting a path from two layers]{Projecting a plus path onto the square lattice.
+A vertical step disappears. The converse can fail when neighboring
+columns are occupied in different layers.}\label{fig:layers}
+\end{figure}
+
+Alves, Amir, Baldasso and Teixeira~\cite{AABT} proved a sharp
+transition for planar nearest-neighbor Glauber dynamics. Their
+Theorem~1.2 gives a subcritical decay bound with a logarithmic
+correction in the exponent. They ask about slabs in the second
+question on their list of harder problems~\cite[Section 8]{AABT}.
+A path above a crossing in the other layer need never meet it.
+Theorem~\ref{thm:bilayer} treats the density transition for one
+slab, leaving open the critical crossing estimates and the behavior
+at the threshold itself.
+
+In~\cite{Sh1} we proved exponential decay in the plane for a
+particular interaction of unbounded range. The extension
+in~\cite{Sh2} covers summable nonnegative interactions and gives
+a planar criterion for a nontrivial transition. Here we keep the
+site records and the comparison with frozen spins. The updates
+can be arbitrary increasing functions on random finite sets.
+The proof applies to slabs of any fixed thickness, including
+layers with different update rules. It does not decide by itself
+whether either phase occurs. This is the role of the two tiles.
+
+The main point of the proof concerns a single request. To find the
+spin at one vertex an exploration may read a record arbitrarily far
+away. The cost of a connection is measured at the first vertex.
+We sum that cost over the possible radii of exploration before
+summing over request sequences ending at the second vertex.
+Lemma~\ref{lem:reveal} gives the resulting bound.
+Section~\ref{sec:general} states the graph theorem.
+Sections~\ref{sec:records} and~\ref{sec:sharp} prove it.
+Section~\ref{sec:checks} describes how to reproduce the computations.
+The table of notation at the end links to the definitions.
+
+\section{An increasing update on a graph}\label{sec:general}
+
+\phantomsection\label{n:graph}
+Let \(G=(V,E)\) be an infinite connected locally finite simple graph
+with vertex set \(V\) and edge set \(E\).
+Let \(\Gamma\) be a group of automorphisms with finitely many vertex
+orbits, and choose a set \(\mathcal R\) of one representative per
+orbit. \phantomsection\label{n:graphdist}Write \(d(x,y)\) for graph distance. For \(v\in V\), let
+\(B_n(v)=\{x:d(x,v)\le n\}\) and
+\(S_n(v)=\{x:d(x,v)=n\}\). Paths use the edges of \(G\) throughout.
+The update rule can use sites that are not adjacent in \(G\).
+
+\phantomsection\label{n:mark}
+Fix a finite time \(T>0\). Start from the independent initial law
+of density \(p\) and use independent rate-one clocks as before.
+Each time the clock at \(x\) rings, draw a fresh mark consisting of
+a finite random set \(A_x\subseteq V\) and an increasing function
+\(f_x:\{-1,+1\}^{A_x}\to\{-1,+1\}\). The new spin at \(x\) is
+\(f_x\) evaluated just before the ring. The set may contain \(x\)
+or be empty. The mark is independent of every other mark, of the
+clocks and of the initial state. Its law is equivariant under
+\(\Gamma\). Use the convention \(-1<+1\) in each coordinate.
+Assume
+\begin{equation}\label{eq:loads}
+ a_{xy}=\PP(y\in A_x),\qquad
+ M_+=\sup_x\sum_y a_{xy}<\infty,\qquad
+ M_-=\sup_y\sum_x a_{xy}<\infty.
+\end{equation}
+Here \(\PP\) denotes probability for the marks. The two bounds
+control the number of records needed to evaluate a spin and the
+number of requests that can reach a given record, respectively. Figure~\ref{fig:request}
+distinguishes these requests from graph edges.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i in {0,1,...,9}{\draw[gridedge] (\i,0)--++(1,0);}
+\foreach \i in {0,1,...,10}{\node[peg] at (\i,0){};}
+\foreach \i in {0,3,9}{\node[fullnode] at (\i,0){};}
+\node at (4,0) [circle,fill=black,inner sep=2.35pt]{};
+\draw[requestarr] (3.93,.13) to [bend right=43] (.04,.13);
+\draw[requestarr] (4.08,.14) to [bend left=41] (8.98,.14);
+\draw[requestarr] (3.89,-.06) to [bend left=28] (3.07,-.08);
+\node[above] at (4,.1) {\(x\)};
+\node at (2.6,1.61) {Inputs at this ring};
+\draw[gridedge] (6.15,-.85)--(6.95,-.85);
+\node[right] at (7,-.85) {Graph edge};
+\draw[requestarr] (.3,-.85)--(1.1,-.85);
+\node[right] at (1.15,-.85) {Request};
+\end{tikzpicture}
+\caption[Inputs to an update on the integer line]{A mark with three inputs on the integer line.
+The short horizontal segments determine connectivity. The arrows
+give the requests for one update.}\label{fig:request}
+\end{figure}
+
+
+\phantomsection\label{n:arm}
+Under this law at time \(T\), write
+\[
+ u_n(v,p)=\PP_p(v\leftrightarrow S_n(v)),\qquad
+ u_n(p)=\max_{v\in\mathcal R}u_n(v,p)\quad(n\ge1),\qquad
+ u_0(p)=1 .
+\]
+Define \(u(p)=\lim_{n\to\infty}u_n(p)\) and
+\(p_*=\inf\{p\in[0,1]:u(p)>0\}\), with infimum of the empty set
+equal to one here. The limit exists since every path reaching
+distance \(n+1\) passes through distance \(n\). Local finiteness
+and the finite maximum show that \(u(p)\) is the largest probability
+that a given vertex lies in an infinite plus cluster. Thus \(u(p)>0\)
+is equivalent to positive probability that an infinite plus cluster
+exists, since \(V\) is countable.
+
+\begin{theorem}\label{thm:general}
+For the graph and marks above, \(u_n(p)\le\exp(-c(p)n)\) for
+all \(n\ge1\) and \(0\le p<p_*\), with \(c(p)>0\).
+For every \(0<a<b<1\) there is a constant \(B(a,b)>0\) such that
+for any two densities \(q<p\) in that interval above the threshold,
+\[
+ u(p)-u(q)\ge B(a,b)(p-q)
+ \qquad (a\le q<p\le b,\quad p_*<q).
+\]
+In particular, if \(0<p_*<1\), there is a constant \(b_*>0\)
+such that \(u(p)\ge b_*(p-p_*)\) throughout \(p_*<p\le1\).
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bilayer} given the graph and tile results]
+Take all five neighbors for \(A_x\) and use the increasing
+threshold function specified by the uniform mark in~\eqref{eq:heat}.
+Both sums in~\eqref{eq:loads} are five. Translations and layer
+interchange act transitively. Hence \(u=\theta\) and \(p_*=p_c\).
+On the bilayer, \(r(x)\le d(o,x)=|x_1|+|x_2|+x_3\le2r(x)+1\).
+Reaching \(L_n\) forces a visit to \(S_n(o)\). The bounds of
+Sections~\ref{sec:columns} and~\ref{sec:faces} put the threshold
+strictly between zero and one. The result follows.
+\end{proof}
+
+\paragraph{Example with infinitely many possible input sites.}
+\phantomsection\label{n:infinite}
+Let \(J_{xy}\ge0\) be an equivariant array with bounded row and
+column sums, and write \(W_x=\sum_y J_{xy}\).
+Consider a plus probability
+\[
+ (1+\exp(-\textstyle\sum_y J_{xy}\sigma(y)))^{-1}.
+\]
+\phantomsection\label{n:trials}
+The following construction from~\cite{Sh1,Sh2} explains why
+Theorem~\ref{thm:general} applies. Draw independent trials. Each
+trial draws a fair sign and independent Poisson counts of means
+\(J_{xy}\) over \(y\). The total count is finite almost surely.
+The trial succeeds if all sites of positive count carry the drawn
+sign. Store the trials through the first trial of total count zero.
+Take \(A_x\) to be the union of the sampled sites, and return the
+sign of the first success. Raising a spin can only add plus
+successes and remove minus successes, so the resulting function is
+increasing for every stored list.
+
+In one trial the probabilities of success with plus and minus are,
+respectively,
+\[
+ \tfrac12\exp\!\left(-\sum_{y:\sigma(y)=-1}J_{xy}\right),\qquad
+ \tfrac12\exp\!\left(-\sum_{y:\sigma(y)=+1}J_{xy}\right).
+\]
+Their ratio gives the desired odds. \phantomsection\label{n:meantrials}The mean number of stored trials
+is \(e^{W_x}\), since a zero total has probability \(e^{-W_x}\).
+Whether a trial is reached is independent of its counts. Thus
+\(a_{xy}\le e^{W_x}J_{xy}\), giving~\eqref{eq:loads}. This example
+requires no decay bound in the distance \(d(x,y)\).
+
+\section{Which records does an exploration read?}\label{sec:records}
+
+\phantomsection\label{n:records}
+A site record consists of the initial spin and all the marked rings
+through time \(T\). These records are independent over sites.
+To compute one spin, read the site's record and use the most recent
+ring before the requested time. If there is none, return the initial
+spin. Otherwise request the spins in the set of that mark immediately
+before its ring. A deterministic terminal time almost surely has no
+ring. All recursive requests go strictly backwards in time.
+
+\phantomsection\label{n:path}
+A record at \(x\) requested in evaluating a spin at \(y\) has a
+witness, a sequence \(\gamma=(x_0=y,x_1,\ldots,x_\ell=x)\)
+with strictly decreasing ring times at its departing sites and with
+\(x_{i+1}\) in the mark set at the indicated ring at \(x_i\).
+The jumps are requests, not necessarily edges of \(G\).
+Whenever a site occurs twice, remove the intervening loop, keeping
+the outgoing ring at the later occurrence in the sequence if there
+is one. This preserves the decreasing times and the surviving
+requests. Figure~\ref{fig:erase} gives an example.
+Thus a witness with distinct sites exists. For any such
+fixed sequence let \(C_\gamma\) be the event that the required
+marked rings exist. The expected number of suitable tuples bounds
+its probability by
+\begin{equation}\label{eq:witness}
+ \PP_p(C_\gamma)\le
+ \frac{T^\ell}{\ell!}\prod_{i=0}^{\ell-1}a_{x_i x_{i+1}} .
+\end{equation}
+Indeed the departing sites are distinct. Their independent intensity
+measures give the product of the mark probabilities times the volume
+of the simplex of ordered times. At \(\ell=0\) the product is one
+and the event is certain.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\t in {0/y,2/1,4/2,6/1,8/3,10/x}{\node[circle,draw=black,fill=white,minimum size=6mm] (t\i) at (\i,1.6) {\(\t\)};}
+\foreach \i/\t in {0/y,2/1,8/3,10/x}{\node[circle,draw=black,fill=black!12,minimum size=6mm] (u\i) at (\i,0) {\(\t\)};}
+\draw[requestarr] (t0)--node[above] {0.91} (t2);
+\draw[requestarr,miss] (t2)--node[above,text=black] {0.82} (t4);
+\draw[requestarr,miss] (t4)--node[above,text=black] {0.66} (t6);
+\draw[requestarr] (t6)--node[above] {0.54} (t8);
+\draw[requestarr] (t8)--node[above] {0.11} (t10);
+\draw[requestarr] (u0)--node[above] {0.91} (u2);
+\draw[requestarr] (u2)--node[above] {0.54} (u8);
+\draw[requestarr] (u8)--node[above] {0.11} (u10);
+\end{tikzpicture}
+\caption[Removing a loop of requests]{Deleting a loop of requests. The integers inside circles name three sites. The labels above
+arrows are ring times. The repeated vertex retains its request
+at time \(0.54\). The remaining ring times still decrease.}\label{fig:erase}
+\end{figure}
+
+Summing~\eqref{eq:witness} over simple sequences with a fixed first
+site, then bounding the sum of products by the sum over all sequences,
+gives an expected number of potential records at most \(e^{TM_+}\).
+The set of sites reachable by finite requests is therefore almost
+surely finite, and each has finitely many rings. An infinite descending
+chain is impossible. This constructs all the spins in question on a
+common probability space for all initial states.
+
+\phantomsection\label{n:volume}
+For the arm from \(v\) freeze the sites outside \(B_m(v)\) at minus,
+where \(m\ge n\). Write \(u_{n,m}(v,p)\) for the resulting
+probability. With common clocks and marks the obtained spins
+increase with \(m\) by monotonicity. A path to the sphere stops at
+its first hit, so the event uses only the final spins in \(B_n(v)\).
+The expected number of potential records for these sites is at
+most \(|B_n(v)|e^{TM_+}\). Once \(B_m(v)\)
+contains this set the finite calculation agrees with the infinite
+one for all initial spins.
+
+\phantomsection\label{n:influence}
+For the finite event let \(I_x\) be the probability that resampling
+the entire record at \(x\) changes the outcome. Let \(\pi_x\) be
+the probability that changing just its initial spin from minus to
+plus changes that outcome with everything else fixed. Conditional
+on all marked clocks, the event is an increasing function of
+finitely many initial spins. Differentiating the independent product
+one parameter at a time gives, after averaging,
+\begin{equation}\label{eq:derivative}
+ \partial_p u_{n,m}(v,p)=\sum_{x\in B_m(v)}\pi_x .
+\end{equation}
+The conditional derivatives for the finite and infinite events are
+bounded by the number of potential records just estimated. The
+conditional polynomials and their derivatives agree for large
+enough \(m\). Dominated convergence yields continuous
+differentiability of \(u_n(v,p)\) in the interior and convergence
+of both probabilities and derivatives.
+
+The fields obtained by freezing \(x\) to minus and to plus bracket
+the field for every possible record at \(x\). Indeed this holds
+initially and persists at each ring at every other site. Given the
+records away from \(x\), a change on resampling requires distinct
+outcomes for those frozen fields. \phantomsection\label{n:noring}Whenever they differ, having no
+ring at \(x\) makes its initial spin pivotal. This event has
+conditional probability \(e^{-T}\). Hence
+\begin{equation}\label{eq:influence}
+ I_x\le e^T\pi_x.
+\end{equation}
+
+\phantomsection\label{n:explore}
+Choose an integer \(1\le k\le n\). In the finite process explore
+all plus clusters meeting \(S_k(v)\), restricting cluster exploration
+to \(B_n(v)\). Evaluate the spins on the sphere and then each still
+unknown neighbor in the ball of a discovered plus vertex. Use a
+fixed order and store each queried record. Every witnessing arm stopped at its first hit of the outer sphere
+meets the chosen sphere and lies in one of the explored clusters. Hence
+this tree decides the arm event.
+
+\phantomsection\label{n:delta}
+Let \(\delta_k(x)\) be the probability that the tree queries the
+record at \(x\). The following estimate is uniform in \(v,m\).
+\begin{lemma}\label{lem:reveal}
+\phantomsection\label{n:sum}
+For \(p>0\) put
+\[
+ H_n(p)=\sum_{j=0}^{n-1}u_j(p),\qquad
+ K(p)=\frac{e^T}{p}\exp\!\left(\frac{T M_- e^T}{p}\right).
+\]
+Then \(\sum_{k=1}^n\delta_k(x)\le 2K(p)H_n(p)\).
+\end{lemma}
+
+\begin{proof}
+The initial request for the evaluation that first reads \(x\) is
+made at a vertex \(y\in B_n(v)\). Either \(y\) lies on \(S_k(v)\)
+or it is adjacent to a discovered plus path to \(S_k(v)\).
+Take a simple request sequence \(\gamma\) from \(y\) to \(x\)
+as in~\eqref{eq:witness}. Freeze its \(\ell+1\) sites at plus
+for the whole time interval. Then \(y\) is connected to \(S_k(v)\)
+in the frozen field. In the second case the previously found path
+survives by monotonicity, and the edge from \(y\) completes the
+connection, as in Figure~\ref{fig:freeze}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[gridedge] (0,0) circle [radius=1.45];
+\node[below=2pt] at (0,-1.45) {\(S_k(v)\)};
+\node[peg] at (0,0) {};
+\node[below] at (0,-.1) {\(v\)};
+\draw[activepath] (1.45,0)--(2.28,0)--(2.28,.82)--(3.1,.82);
+\foreach \i/\j in {1.45/0,2.28/0,2.28/.82,3.1/.82}{\node[fullnode] at (\i,\j){};}
+\draw[miss] (3.1,.82)--(3.92,.82);
+\draw[requestarr] (3.92,.68) to[bend right=24] (5.53,-.79);
+\draw[requestarr] (5.8,-.79) to[bend right=25] (8,.4);
+\foreach \i/\j in {3.92/.82,5.66/-.83,8.14/.44}{\node[circle,draw=black,minimum size=5mm,fill=white,inner sep=0pt,text=black] at (\i,\j){\(+\)};}
+\node[above] at (3.92,1.07) {\(y\)};
+\node[above] at (8.14,.69) {\(x\)};
+\node at (3.18,-.73) {plus path};
+\node at (6.25,-1.55) {frozen requests};
+\end{tikzpicture}
+\caption[A connection after freezing the requested sites]{Why the distance in the exploration estimate
+is measured from \(y\). Freezing the request sequence joins \(y\)
+to the discovered path by the dashed edge. No graph connection
+from \(x\) to that path is needed.}\label{fig:freeze}
+\end{figure}
+
+For a fixed candidate \(\gamma\), the event \(C_\gamma\) uses only
+records on that sequence. The connection in the frozen field uses
+only records off it. A union bound over fixed sequences therefore
+allows multiplication of these two probabilities. There is no
+conditioning on the randomly explored tree here.
+The law with the sequence frozen is exactly the law obtained by
+conditioning each of its sites to start plus and have no rings, an
+event of probability \((pe^{-T})^{\ell+1}\). Thus the probability
+of the frozen connection is at most
+\[
+ (e^T/p)^{\ell+1}u_{|d(v,y)-k|}(p).
+\]
+Indeed the unfrozen minus-boundary process is bounded by the
+infinite process, and the triangle inequality forces any such path
+to travel at least \(|d(v,y)-k|\) from \(y\). At zero distance
+we use \(u_0=1\).
+
+Now sum over \(k\) first. For a fixed \(y\) each nonnegative distance
+occurs at most twice. There are at most \(n\) distinct distances,
+so the sum of the corresponding terms is at most \(2H_n(p)\)
+by monotonicity in the distance. See Figure~\ref{fig:dist}. In particular the estimate is
+independent of the graph distance from \(y\) to \(x\).
+Sum~\eqref{eq:witness} times the conditioning factor over the
+sequences ending at \(x\). The column bound in~\eqref{eq:loads}
+gives the remaining factor
+\[
+ \sum_{\ell\ge0}\frac{(TM_-)^\ell}{\ell!}(e^T/p)^{\ell+1}=K(p).
+\]
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0)--(10.7,0);
+\node[right] at (10.7,0) {\(k\)};
+\draw[->] (0,0)--(0,2.7);
+\node[above] at (0,2.7) {\(\lvert d(v,y)-k\rvert\)};
+\foreach \i in {1,...,10}{\node[below] at (\i,0){\i};}
+\foreach \j in {1,...,5}{\node[left] at (0,.44*\j){\j};}
+\foreach \i in {1,...,10}{
+ \pgfmathsetmacro{\hi}{.44*abs(5-\i)}
+ \draw[gridedge] (\i,0)--(\i,\hi);
+ \node[fullnode] at (\i,\hi){};
+}
+\draw[miss] (0,1.32)--(8,1.32);
+\foreach \i in {2,8}{\draw[black,thick] (\i,1.32) circle [radius=.16];}
+\end{tikzpicture}
+\caption[The cost summed over exploration radii]{The radius sum for \(d(v,y)=5\) and \(n=10\).
+Each distance in the arm bound occurs at most twice. For example,
+distance three occurs at the two circled points.}\label{fig:dist}
+\end{figure}
+
+\section{Sharpness in the initial density}\label{sec:sharp}
+
+\phantomsection\label{n:tree}
+For a finite decision tree on independent records, the inequality
+of O'Donnell, Saks, Schramm and Servedio~\cite[Section 3]{OSSS}
+in the resampling convention reads
+\[
+ 2u_{n,m}(v,p)(1-u_{n,m}(v,p))\le\sum_x\delta_k(x)I_x .
+\]
+Here is a proof for general records. Run the tree on the original
+inputs. On a separate copy initially equal to the original, replace
+each queried record in query order by a fresh independent record.
+Conditional on the past original queries and answers, the unqueried
+original records and all fresh replacements are independent with
+their original laws. Thus the probability of a change in the
+copy at its next replacement, given the past, is \(I_x\) for the
+next queried vertex \(x\). Conditional on the full transcript the
+final copy has the product law and the original outcome is fixed.
+The probability that the two outcomes differ is the left side.
+Summing the change probabilities along the replacements proves
+the inequality.
+
+Sum over \(k\), apply Lemma~\ref{lem:reveal}
+and~\eqref{eq:influence}, and use~\eqref{eq:derivative}.
+After division by two and passage to the limit in \(m\),
+\[
+ n u_n(v,p)(1-u_n(v,p))
+ \le e^T K(p)H_n(p)\,\partial_p u_n(v,p).
+\]
+The root can begin minus and have no rings, so the factor
+\(1-u_n(v,p)\) is at least \((1-p)e^{-T}\).
+The maximum over finitely many representatives is locally
+absolutely continuous. Where it is differentiable its derivative
+equals that of every maximizing function, since their difference
+has a minimum of zero. Hence almost everywhere on \(0<a\le p\le b<1\),
+\begin{equation}\label{eq:diff}
+ u_n'(p)\ge B(a,b)\frac{n u_n(p)}{H_n(p)},\qquad
+ B(a,b)=\frac{(1-b)e^{-2T}}{K(a)}>0.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+We give the integration argument of Duminil-Copin, Raoufi and
+Tassion~\cite[Lemma 3.1]{DRT} in the form needed for a finite
+maximum. For \(n\ge2\) put
+\begin{equation}\label{eq:average}
+ U_n(p)=\frac1{\log n}\sum_{j=1}^n\frac{u_j(p)}j.
+\end{equation}
+Logarithms are natural. The averages converge to \(u(p)\), since
+each fixed initial segment has vanishing weight and the sum of
+the weights tends to one. \phantomsection\label{n:weightedderivative}By~\eqref{eq:diff}, almost everywhere,
+\[
+ U_n'(p)\ge\frac{B(a,b)}{\log n}\sum_{j=1}^n\frac{u_j(p)}{H_j(p)}
+ \ge B(a,b)\frac{\log H_{n+1}(p)}{\log n}.
+\]
+The second inequality follows by summing
+\(\log(H_{j+1}/H_j)=\log(1+u_j/H_j)\le u_j/H_j\) and using \(H_1=1\).
+
+\phantomsection\label{n:sub}
+First let \(0<p<p_*\). Choose \(p<p_1<p_2<p_3<p_*\)
+and work on \([a,b]=[p,p_3]\).
+Integrating the last inequality from \(p_2\) to \(p_3\), using
+monotonicity in density and the zero limits at both endpoints,
+gives \(\log H_{n+1}(p_2)/\log n\to0\).
+Thus \(H_n(p_2)\le\sqrt n\) for all sufficiently large \(n\).
+A simple path of length \(n\) reaching the sphere can start
+entirely plus and have no rings, so \(u_n(p)>0\).
+Integrating~\eqref{eq:diff} for \(\log u_n\) first over
+\([p_1,p_2]\) gives
+\[
+ u_n(p_1)\le \exp(-B(a,b)(p_2-p_1)\sqrt n)
+\]
+for large \(n\). Hence \(D=\sup_n H_n(p_1)<\infty\).
+A second integration over \([p,p_1]\) gives
+\[
+ u_n(p)\le \exp(-B(a,b)(p_1-p)n/D)
+\]
+for every \(n\ge1\). At \(p=0<p_*\) use monotonicity and a positive
+density below the threshold.
+
+\phantomsection\label{n:super}
+For \(p_*<q<p\) in \([a,b]\), we have
+\(H_{n+1}(q)\ge n u(q)\) and \(u(q)>0\). Integrate the bound on
+\(U_n'\) over \([q,p]\) and pass to the limit. This proves the
+claimed difference inequality. When \(0<p_*<1\), take
+\(a=p_*/2\) and \(b=(1+p_*)/2\). Let \(q\) decrease to \(p_*\)
+and use \(u(q)\ge0\). This gives the linear lower bound through
+\(b\). For \(p>b\) use \(u(p)\ge u(b)\) and \(p-p_*\le1-p_*\),
+so \(b_*=B(a,b)/2\) works on the full interval.
+\end{proof}
+
+\section{A subcritical density from a tile of nine columns}\label{sec:columns}
+
+\phantomsection\label{n:site}
+Write \(p_{\rm sq}\) for the critical probability of independent
+site percolation on the nearest-neighbor square lattice. We use
+\begin{equation}\label{eq:square}
+ 0.556\le p_{\rm sq}\le 0.6463.
+\end{equation}
+The lower bound is due to van den Berg and Ermakov~\cite{BE}.
+The upper bound is due to Niedbala Giraudin~\cite[Section 3]{NG}.
+Section~\ref{sec:checks} describes an independent computation of
+the two finite comparisons used in the latter estimate. All decimals
+in inequalities in the proofs denote exact rationals.
+
+\paragraph{The comparison.}
+\phantomsection\label{n:small}
+Partition \(G_2\) into translates of the tile
+\(R_+=\{0,1,2\}^2\times\{0,1\}\) by multiples of three in the
+two horizontal directions. Figure~\ref{fig:tiles} shows a slice of the two tiles.
+Within each tile, run the process as
+if all its exterior neighbors stayed plus. Use the true initial
+state, clocks and uniform marks in the tile. Declare a column
+occupied if at least one of its two vertices is plus at time one.
+The tiles are independent and the true field is bounded above by
+this field. For example one can first make the comparison with
+a finite minus boundary and then let the boundary recede, as in
+Section~\ref{sec:records}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.74cm]
+\foreach \width/\off/\sign in {3/0/+,4/6/-}{
+ \begin{scope}[shift={(\off,0)}]
+ \fill[fill=black!12] (-.38,-.38) rectangle (\width-.62,2.38);
+ \foreach \y in {0,1,2}{
+  \draw[gridedge] (0,\y)--(\width-1,\y);
+  \draw[miss] (-1,\y)--(0,\y);
+  \draw[miss] (\width-1,\y)--(\width,\y);
+  \foreach \xx in {-1,\width}{\node[text=black,inner sep=1pt,fill=white] at (\xx,\y) {\(\sign\)};}
+ }
+ \pgfmathtruncatemacro{\maxi}{\width-1}
+ \foreach \x in {0,...,\maxi}{
+  \draw[gridedge] (\x,0)--(\x,2);
+  \draw[miss] (\x,-1)--(\x,0);
+  \draw[miss] (\x,2)--(\x,3);
+  \foreach \yy in {-1,3}{\node[text=black,inner sep=1pt,fill=white] at (\x,\yy){\(\sign\)};}
+  \foreach \y in {0,1,2}{\node[peg] at (\x,\y){};}
+ }
+ \end{scope}
+}
+\node at (1,-1.54) {Upper field on \(R_+\)};
+\node at (7.5,-1.54) {Lower field on \(R_-\)};
+\end{tikzpicture}
+\caption[The two tiles and their exterior neighbors]{A layer of each tile, with its exterior neighbors.
+The first tile gives a lower bound on the threshold by enlarging the
+plus set. The second gives an upper bound by shrinking it.}\label{fig:tiles}
+\end{figure}
+
+\phantomsection\label{n:densities}
+Set \(p_-=3/40\) and \(q_+=111/200\).
+At \(p=p_-\) we will bound the joint law of the nine occupied
+columns from above by nine independent bits of density \(q_+\).
+By domination we mean the expectation inequality for every
+increasing real function. It extends to any finite set of tiles
+by replacing one independent tile at a time. An infinite plus
+path would project to an infinite connected set of occupied
+columns, since a column has only two vertices. But \(q_+=0.555\)
+is less than \(p_{\rm sq}\). Apply the finite comparison to
+connections to growing squares and take the limit. This proves
+\(p_c\ge p_-\).
+
+\paragraph{The two directions of rounding.}
+\phantomsection\label{n:labels}
+We use a common device for both tile computations. Write \(R\) for
+the tile, \(s\subseteq R\) for its current plus set,
+\(s^{x,1}=s\cup\{x\}\) and \(s^{x,0}=s\setminus\{x\}\).
+Let \(k_x(s)\) count the plus neighbors of \(x\) including the
+prescribed exterior spins. The update probability at a site with
+\(k\) plus neighbors is \(h(2k-5)\).
+Superpose the clocks with \(32-|R|\) extra rate-one clocks that
+do nothing. \phantomsection\label{n:poisson}The number of rings \(J\) through time one is Poisson
+of mean 32. Conditional on \(J\), the labels in chronological
+order are independent and uniform among the 32 labels.
+
+\begin{table}[htbp]
+\centering
+\caption{Update numerators for a plus exterior (rounded up) and a
+minus exterior (rounded down). The denominators differ.}\label{tab:rounding}
+\small
+\smallskip
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Plus neighbors \(k\)&0&1&2&3&4&5\\
+\midrule
+\(b_k=\lceil 2^{10} h(2k-5)\rceil\)&78&187&387&638&838&947\\
+\(a_k=\lfloor 2^{20} h(2k-5)\rfloor\)&79543&191287&395880&652695&857288&969032\\
+\bottomrule
+\end{tabular}
+\end{table}
+\phantomsection\label{n:round}
+Here \(b_k\) and \(a_k\) are the two rows of
+Table~\ref{tab:rounding}. The floor \(\lfloor t\rfloor\) is the greatest
+integer at most \(t\), and the ceiling \(\lceil t\rceil\) is
+the least integer at least \(t\). To check the rows define
+\begin{equation}\label{eq:exp}
+ F_l(t)=\sum_{j=0}^l\frac{t^j}{j!},\qquad
+ E_l(t)=F_l(t)+\frac{t^{l+1}}{(l+1)!}\frac{1}{1-t/(l+2)}
+ \qquad(0\le t<l+2).
+\end{equation}
+Then \(F_l(t)\le e^t\le E_l(t)\) by a geometric bound on the
+tail. Use \(l=40\), \(t=|2k-5|/2\), bounding
+\(1/(1+e^t)\) for negative spin sum and \(e^t/(1+e^t)\)
+for positive spin sum. \phantomsection\label{n:expo}
+For the Poisson calculation put
+\(E_*=E_{120}(32)\). Replacing \(e^{-32}\) by \(1/E_*\)
+always decreases the weights.
+
+\paragraph{Forward probabilities.}
+\phantomsection\label{n:forward}
+Use plus exterior and update probabilities \(b_k/1024\). These
+are increasing in \(k\) and dominate the true updates by a common
+uniform mark. Let \(D_+=2^{48}\). Use integers \(V_j(s)\) to
+give a lower bound \(V_j(s)/D_+\) on the probability of the exact
+configuration \(s\) after \(j\) labels of this rounded process.
+Start with
+\[
+ V_0(s)=\left\lfloor D_+p_-^{|s|}(1-p_-)^{18-|s|}\right\rfloor.
+\]
+\phantomsection\label{n:incoming}
+At each site define \(t_x(s)=b_{k_x(s)}\) when \(x\in s\),
+and \(t_x(s)=1024-b_{k_x(s)}\) otherwise. Set
+\begin{equation}\label{eq:forward}
+ V_{j+1}(s)=\left\lfloor
+ \frac{14\cdot1024\,V_j(s)+\sum_{x\in R_+}t_x(s)
+       \big(V_j(s^{x,0})+V_j(s^{x,1})\big)}
+ {32\cdot1024}\right\rfloor .
+\end{equation}
+The two possible predecessors for a given site have the same
+neighbor count, as in Figure~\ref{fig:forward}. Thus the numerator collects exactly the incoming
+mass before division and rounding. Positivity proves the bound
+by induction.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node at (1.4,2.55) {Previous set};
+\node at (9.15,2.55) {Next set};
+\foreach \xx/\yy/\lit in {0/1.55/0,0/0/1,7.75/.775/1}{
+ \begin{scope}[shift={(\xx,\yy)}]
+ \foreach \i in {0,...,4}{\draw[gridedge] (.56*\i,0) rectangle ++(.56,.56);}
+ \foreach \i in {0,3}{\fill[black] (.56*\i+.025,.025) rectangle ++(.51,.51);}
+ \ifnum\lit=1 \fill[black] (1.145,.025) rectangle ++(.51,.51);\fi
+ \node[below] at (1.4,0){\(x\)};
+ \end{scope}
+}
+\draw[requestarr] (3,1.83)--(7.55,1.08);
+\draw[requestarr] (3,.28)--(7.55,1.03);
+\node[above] at (5.1,1.66) {\(b_{k_x(s)}/1024\)};
+\node[below] at (5.1,.44) {\(b_{k_x(s)}/1024\)};
+\end{tikzpicture}
+\caption[Two predecessors of a single update]{The two predecessors when label \(x\) makes
+the new spin plus. A filled cell is plus. Only five bits are shown.
+The neighbor count agrees because \(x\) is not its own neighbor.}\label{fig:forward}
+\end{figure}
+
+\leavevmode\phantomsection\label{n:columns}Write \(C=\{0,1,2\}^2\) for the nine columns and
+\(\operatorname{pr}(s)\) for the subset occupied by \(s\).
+For \(A\subseteq C\) form the lower masses
+\begin{equation}\label{eq:mass}
+ m(A)=\frac1{D_+ E_*}\sum_{j=0}^{64}
+ \frac{32^j}{j!}\sum_{\operatorname{pr}(s)=A}V_j(s),\qquad
+ \varepsilon=1-\sum_{A\subseteq C}m(A).
+\end{equation}
+\phantomsection\label{n:upper}
+Assign the missing mass to the full set \(C\), giving a probability
+law \(\nu\). This bounds the rounded law from above in the required
+order. In fact the missing mass is nonnegative at each configuration
+before this reassignment. Moving it all to \(C\) can only increase
+the expectation of an increasing function. The computation gives
+\[
+ 0\le\varepsilon<2.17\cdot10^{-7},
+ \qquad 0.00488458<\nu(C)<0.00488459.
+\]
+
+\paragraph{One check for all increasing functions.}
+\phantomsection\label{n:flow}
+Let \(\rho(A)=q_+^{|A|}(1-q_+)^{9-|A|}\).
+For \(A\subseteq C\) and \(i\in C\setminus A\), put an edge
+from \(A\) to \(A\cup\{i\}\). The check finds nonnegative
+flows \(w(A,i)\) satisfying
+\begin{equation}\label{eq:balance}
+ \sum_{i\notin A}w(A,i)-\sum_{i\in A}w(A\setminus\{i\},i)
+ = \nu(A)-\rho(A)
+ \qquad(A\subseteq C).
+\end{equation}
+The indices here run over columns. See Figure~\ref{fig:flow}. Multiply by an increasing
+function and sum over \(A\). Each edge contributes its weight
+times the value at the lower end minus the value at the upper
+end. This is nonpositive. Hence \(\nu\) is dominated by \(\rho\),
+as required.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \xx/\yy/\txt/\lab in {0/0/00/a,2/1/10/b,2/-1/01/c,4/0/11/d}{
+ \node[draw=black,rounded corners=2pt,fill=black!12,inner sep=5pt] (\lab) at (\xx,\yy){\texttt{\txt}};
+}
+\foreach \u/\v in {a/b,a/c,b/d,c/d}{\draw[requestarr] (\u)--(\v);}
+\node[align=left,anchor=west] at (5.25,.78) {Each arrow adds one column.};
+\node[align=left,anchor=west] at (5.25,0) {Surplus leaves a state.};
+\node[align=left,anchor=west] at (5.25,-.78) {Incoming mass fills a deficit.};
+\end{tikzpicture}
+\caption[Transport on the sets of occupied columns]{Two of the nine occupation bits with the others
+held fixed. Moving mass along an arrow can only raise the average
+of an increasing function.}\label{fig:flow}
+\end{figure}
+
+For reproducibility, clear denominators in~\eqref{eq:balance}.
+Supply the positive differences from a source, send the absolute
+values of the negative differences to a sink and give every upward
+edge the total supply as capacity. After computing a flow the
+program checks its direction, sign and all 512 balances directly.
+Thus the proof needs no optimality test for the flow algorithm.
+
+\section{A supercritical density from four matching faces}\label{sec:faces}
+
+\phantomsection\label{n:big}
+Use the tile \(R_-=\{0,1,2,3\}\times\{0,1,2\}\times\{0,1\}\).
+Tile the bilayer by translating four units in the first direction
+and three in the second. This time freeze the exterior of each
+tile at minus. Use \(p_+=497/500\) and round each update down
+to \(a_k/2^{20}\). The resulting tile configurations are independent
+and are bounded above by the true process under the common marks.
+For instance one may keep the full dynamics outside one fixed tile
+and use a frozen exterior just for computing the comparison spins
+inside it. Monotonicity gives the comparison simultaneously in all
+tiles.
+
+\paragraph{How to join tiles.}
+\phantomsection\label{n:rule}
+Use the four vertical faces with first or second coordinate fixed
+at an extreme value. Each face has two layers. In an end face with
+first coordinate fixed, the middle consists of the two sites with
+second coordinate one. Designate the one in layer zero. In a face
+with second coordinate fixed, the middle consists of the four
+sites with first coordinate one or two. Designate the site of
+first coordinate two in layer zero.
+
+\phantomsection\label{n:qualifies}
+A subset of a face qualifies if it contains a strict majority of
+that face. On a tie, require a strict majority of the middle. On a
+second tie, require the designated site. A minority at either
+deciding stage fails. Figure~\ref{fig:faces} gives two examples. A tile is good if there is one connected
+component of plus sites whose trace qualifies on every face.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \off in {0,5.85}{
+ \begin{scope}[shift={(\off,0)}]
+ \fill[fill=black!12] (1,0) rectangle (3,2);
+ \draw[gridedge,step=1] (0,0) grid (4,2);
+ \draw[black,thick] (1,0) rectangle (3,2);
+ \draw[black,very thick] (2.08,.08) rectangle (2.92,.92);
+ \end{scope}
+}
+\foreach \x/\y in {0/1,1/0,2/1,2/0,6.85/1,7.85/0,8.85/0,8.85/1}{
+ \fill[black] (\x+.50,\y+.5) circle [radius=.21];
+}
+\foreach \x in {2.5,8.35}{\draw[black,very thick] (\x,.5) circle [radius=.31];}
+\node at (2,-.55) {Three of four in the middle};
+\node at (7.85,-.55) {Two, including the marked site};
+\end{tikzpicture}
+\caption[Opposite faces of neighboring tiles]{Opposite faces in matching coordinates. Each trace
+contains four sites out of eight. The shaded middle breaks the first
+tie on the left. The outlined square breaks a second tie on the
+right. Both traces contain the circled site.}\label{fig:faces}
+\end{figure}
+
+The rule is increasing under inclusion. Of a subset and its
+complement exactly one qualifies, since each strict comparison
+reverses under complementation and so does the last bit.
+Consequently two qualifying subsets on the same face must intersect.
+Otherwise one could enlarge one of them to the complement of
+the other. Opposing faces on adjacent tiles are identified by
+matching the sites on opposite ends of the joining edges.
+This identification preserves both the middle and the designated
+site. Thus the two good components have a joining edge. It is
+important to require the same component on all four faces of a
+given tile.
+
+\paragraph{Backward probabilities.}
+\phantomsection\label{n:back}
+Set \(D_-=2^{24}\) and \(D_0=2^{20}\).
+Here we bound the probability of ending in a good configuration
+given the starting set \(s\). Let \(W_0(s)=D_-\) for a good set
+and \(W_0(s)=0\) otherwise. Define
+\begin{equation}\label{eq:back}
+\begin{aligned}
+ B_j(x,s)&=(D_0-a_{k_x(s)})W_j(s^{x,0})
+               +a_{k_x(s)}W_j(s^{x,1}),\\
+ W_{j+1}(s)&=\left\lfloor
+ \frac{8D_0 W_j(s)+\sum_{x\in R_-}B_j(x,s)}{32D_0}\right\rfloor.
+\end{aligned}
+\end{equation}
+The eight unused labels leave the state unchanged. Conditioning
+on the first label shows by induction that \(W_j(s)/D_-\)
+bounds the success probability from below after \(j\) labels.
+Group by the number \phantomsection\label{n:group}\(i\) of initially plus sites, writing
+\[
+ Z_{j,i}=\sum_{|s|=i}W_j(s).
+\]
+With the Poisson bound from~\eqref{eq:exp}, a lower bound at
+initial density \(p\) is
+\begin{equation}\label{eq:mix}
+ Q(p)=\frac{1}{D_- E_*}
+ \sum_{j=0}^{80}\frac{32^j}{j!}
+ \sum_{i=0}^{24} Z_{j,i}\,p^i(1-p)^{24-i}.
+\end{equation}
+Each configuration is counted once in its group, so there is
+no further binomial coefficient. \phantomsection\label{n:powers}
+A zero exponent gives one,
+including at the endpoints. All terms omitted from the
+Poisson sum are nonnegative.
+
+The enumeration gives \(904310\) good sets out of \(2^{24}\).
+The integer check of the last inequality is
+\begin{equation}\label{eq:final}
+ \left\lfloor10^{12}Q(497/500)\right\rfloor=647025424796,
+ \qquad Q(497/500)>0.6463 .
+\end{equation}
+The graph of tiles is a square lattice. Its good sites are
+independent and their common probability exceeds \(p_{\rm sq}\)
+by~\eqref{eq:square}. With positive probability there is an
+infinite connected set of good tiles. The matching argument
+gives an infinite plus component in the true field. By countability
+some vertex has positive probability of belonging to such a
+component, and by transitivity the origin does too. Hence
+\(p_c\le p_+\).
+
+\paragraph{Why use the middle?}
+\phantomsection\label{n:control}
+As a check, omit the middle comparison and go directly to the
+designated site on every full-face tie. Write \(Q_0(p)\) for
+the bound with that rule. The same matching proof works. There
+are now \(923045\) good sets, more than for the rule above.
+Yet at \(p=497/500\) the calculation gives
+\(\lfloor10^{12}Q_0(p)\rfloor=644262860023\), below the needed
+comparison. The two rules favor different configurations.
+Counting how many qualify loses the effect of their very different
+probabilities under the dynamics.
+
+
+\section{Exact computations and a simulation}\label{sec:checks}
+
+\paragraph{Worked example.}
+\phantomsection\label{n:empty}
+Take the empty plus set \(\varnothing\) after one label in
+the small tile. The initial integer mass of the empty set is
+\(69\,181\,660\,408\,067\). Each singleton has mass
+\(5\,609\,323\,816\,870\). For an empty target, every corner
+site has two exterior plus neighbors, each side site away from
+the corners has one, and each center site has none. The sum
+of the coefficients for an update to minus is therefore
+\[
+ 8(1024-387)+8(1024-187)+2(1024-78)=13\,684.
+\]
+The fourteen unused labels contribute only the empty-state mass.
+Substitution into~\eqref{eq:forward} gives
+\[
+ V_1(\varnothing)=
+ \left\lfloor\frac{2\,015\,228\,111\,744\,086\,420}{32\,768}
+ \right\rfloor=61\,499\,881\,339\,846.
+\]
+This check uses both predecessors and both exterior directions
+at a corner.
+
+\paragraph{State enumeration.}
+\phantomsection\label{n:machine}
+The accompanying programs use one bit for each site. A set is
+represented by the integer with ones at the selected positions.
+The small-tile program numbers sites by \(x_1+3x_2+9x_3\) starting
+at zero. The first large-tile program uses \(x_1+4x_2+12x_3\),
+and expands components by parallel steps along all internal edges.
+For each site it pairs the two states that differ there. Both
+members have the same contribution \(B_j(x,s)\) for that site.
+A second program numbers the sites by \(6x_1+2x_2+x_3\),
+finds components by breadth-first search and computes both
+outcomes of each update separately for each starting state.
+The two enumerations give identical integer arrays
+\((Z_{j,i})_{0\le j\le80,\ 0\le i\le24}\) for each of the two
+face rules. There are \(81\cdot25=2025\) entries per rule.
+
+The total mass in the forward calculation never exceeds \(2^{48}\)
+in its integer units. The numerator in~\eqref{eq:forward} is at most
+\(32\cdot2^{10}\cdot2^{48}=2^{63}\). The backward values never
+exceed \(2^{24}\), so a numerator in~\eqref{eq:back} is at most
+\(2^{49}\), and a group sum at most \(2^{48}\).
+All three fit in unsigned 64-bit arithmetic. The initial masses
+for the forward calculation, the exponential bounds, the mixture
+and the flows use arbitrary precision integers or ratios of such
+integers. The release includes the source and the outputs for
+each check.
+
+\paragraph{The independent site comparison.}
+\phantomsection\label{n:sitegraphs}
+We explain which computation in~\cite[Section 3]{NG} we repeated,
+since the gap in~\eqref{eq:final} is small. Write \(S=\Z^2\)
+with its usual edges. Let \(H\) add both diagonals of unit squares
+whose lower left corner has two odd coordinates. Let \(L\) add
+both diagonals to \(S\) in squares where those coordinates have
+the same parity. Then \(L\) is the line graph of the square
+lattice, as seen by rotating the lattice of edge midpoints.
+Independent site percolation on \(L\) is independent bond
+percolation on \(S\), of critical probability \(1/2\)
+by the Harris--Kesten theorem~\cite{Kesten}.
+
+Figure~\ref{fig:diagonal} shows the edges.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.77cm,y=.77cm]
+\foreach \off/\tag in {0/L,5/H,10/S}{
+  \begin{scope}[shift={(\off,0)}]
+  \foreach \i in {0,1,2,3}{
+   \draw[gridedge] (\i,0)--(\i,3);
+   \draw[gridedge] (0,\i)--(3,\i);
+  }
+  \node at (1.5,-.68) {\(\tag\)};
+  \end{scope}
+}
+\foreach \i/\j in {0/0,2/0,0/2,2/2,1/1,6/1}{
+ \draw[activepath] (\i,\j)--++(1,1);
+ \draw[activepath] (\i,\j+1)--++(1,-1);
+}
+\foreach \off in {0,5,10}{
+ \foreach \i in {0,1,2,3}{\foreach \j in {0,1,2,3}{\node[peg] at (\off+\i,\j){};}}
+}
+\end{tikzpicture}
+\caption[Three site graphs in the square-lattice comparison]{One window in the three site graphs. Its lower left
+corner has coordinates \((0,0)\). The crossing of two diagonals
+is not a vertex. The second comparison shifts the tile by \((1,1)\).}\label{fig:diagonal}
+\end{figure}
+
+\phantomsection\label{n:corners}
+Use tiles of four by four sites. In the comparison from \(L\)
+to \(H\) use lower left corners in \(4\Z^2\). In the comparison
+from \(H\) to \(S\) use corners in \((1,1)+4\Z^2\).
+The edges crossing between tiles agree within each comparison.
+\phantomsection\label{n:part}
+Give every end of a crossing edge its own label. In each tile
+record which distinct labels have open endpoints connected
+inside the tile, including the case of the same open endpoint.
+This gives a partition, with isolated labels at closed sites.
+
+\phantomsection\label{n:coarse}
+Coarsening a partition means joining some of its blocks.
+Coarsening the partitions tile by tile preserves the existence
+of an infinite connection. Indeed, contract each block to one
+vertex and keep the crossing edges. A path through infinitely
+many tiles still visits infinitely many tiles after contraction.
+Conversely, on an infinite simple path in the contracted graph
+each interior block joins two distinct labels. Its corresponding
+open sites can therefore be joined inside that tile. The possible
+first singleton can be discarded.
+
+\begin{table}[htbp]
+\centering
+\caption{Independent replay of the two comparisons in~\cite{NG}.
+The last column counts pairs of symmetry classes allowing a
+coarsening. In each case the transport sends the full mass.}
+\label{tab:replay}
+\smallskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison & Source classes & Target classes & Pairs\\
+\midrule
+\(L\) at \(0.50001\) to \(H\) at \(0.5755\)&2265&1851&300547\\
+\(H\) at \(0.5755\) to \(S\) at \(0.6463\)&1625&1105&135731\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\phantomsection\label{n:symmetry}
+For each lattice the program enumerates the \(2^{16}\) open sets
+in one tile and sums their probabilities by partition. It groups
+partitions under the eight symmetries of the square. To check
+whether a pair of groups can be used, fix a representative of
+the source and try every orientation of the target. Each connected
+pair of labels in the source must still be connected in the target.
+The integer transportation checks in Table~\ref{tab:replay}
+give couplings of the groups with this property. They lift to
+couplings of partitions. For each pair with positive mass,
+take one witnessing pair of partitions and apply the same uniform
+random symmetry to both. Each marginal is uniform within its group,
+and all connections of the source are preserved.
+The independent couplings over tiles therefore carry percolation
+from \(L\) at \(0.50001\) through \(H\) to \(S\) at \(0.6463\).
+This calculation verifies the upper comparison used here.
+We use the published lower bound in~\eqref{eq:square} directly.
+
+\paragraph{A separate simulation.}
+\phantomsection\label{n:simulation}
+For a check on the direction and size of the effects we simulated
+the actual update probabilities with the same frozen boundaries.
+Each trial drew an independent initial state and used exponential
+waiting times of mean \(1/|R|\) and a uniform site at each ring.
+No dummy labels or integer recurrence were used. On the large tile
+we scored both face rules on the same final field. In a million
+trials at \(p=0.994\), the middle rule succeeded 646620 times and
+the simple rule 643817 times. There were 6685 successes unique to
+the middle rule and 3882 unique to the simple rule. On the small
+tile at \(p=0.075\), all nine columns were occupied in 4821 out
+of a million trials. Figures~\ref{fig:hist} and~\ref{fig:plot}
+compare all the samples with the calculated laws and bounds.
+These samples concern finite tiles only.
+They play no role in either inequality for \(p_c\).
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.04cm,y=.148cm]
+\foreach \j in {0,5,10,15,20}{
+ \draw[black!20] (-.50,\j)--(9.5,\j);
+ \node[left] at (-.5,\j){\j\%};
+}
+\foreach \i/\hite/\freq in {
+0/1.4059/1.4208,
+1/5.9519/5.9870,
+2/13.0214/13.0270,
+3/19.3496/19.3535,
+4/21.2490/21.3078,
+5/18.0465/18.0261,
+6/12.0022/11.9715,
+7/6.1886/6.1369,
+8/2.2965/2.2873,
+9/0.4885/0.4821}{
+ \fill[black!33] (\i-.31,0) rectangle (\i+.31,\hite);
+ \node[below] at (\i,0){\i};
+ \draw[black,very thick] (\i-.37,\freq)--(\i+.37,\freq);
+}
+\fill[black!33] (6,19.5) rectangle (6.47,21.5);
+\node[right] at (6.6,20.5) {Upper law};
+\draw[black,very thick] (6,16.5)--(6.47,16.5);
+\node[right] at (6.6,16.5) {Simulation};
+\node at (4.5,-5.75){Number of occupied columns};
+\end{tikzpicture}
+\caption[Occupied columns in the comparison and the simulation]{The count distribution under \(\nu\) and the simulation
+at \(p=0.075\) with a plus exterior. Bars and horizontal marks
+agree closely. Domination of all increasing events on nine
+bits uses the full law, even when count distributions agree.}\label{fig:hist}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.34cm,y=.060cm]
+\foreach \j/\y in {0/59,20/61,40/63,60/65,80/67}{
+ \draw[black!16] (0,\j)--(30,\j);
+ \node[left] at (0,\j){\y\%};
+}
+\foreach \i/\x in {0/.970,10/.980,20/.990,30/1.000}{
+ \draw[black!18] (\i,0)--(\i,80);
+ \node[below] at (\i,0){\(\x\)};
+}
+\draw[black,densely dotted,thick] (0,56.3)--(30,56.3);
+\node[above right] at (0,56.3){\(64.63\%\)};
+\draw[activepath] (0,2.7262)--(10,25.2862)--(20,47.9449)--(24,57.0254)--(25,59.2965)--(30,70.6550);
+\draw[miss,thick] (0,0.2981)--(10,22.7159)--(20,45.2362)--(24,54.2629)--(25,56.5206)--(30,67.8133);
+\foreach \x/\y in {0/2.6380,10/25.2400,20/47.5760,24/56.6200,25/59.2640,30/70.7340}{
+ \fill[black] (\x,\y) circle[radius=1.8pt];
+}
+\foreach \x/\y in {0/0.0680,10/22.5290,20/44.9510,24/53.8170,25/56.3320,30/67.9790}{
+ \node[draw=black,fill=white,minimum size=3.15pt,inner sep=0pt,line width=.7pt] at (\x,\y) {};
+}
+\draw[activepath] (17,18)--(19.5,18);
+\node[right] at (19.8,18) {Middle rule};
+\draw[miss,thick] (17,8)--(19.5,8);
+\node[right] at (19.8,8) {Simple rule};
+\node at (15,-14) {Initial density \(p\)};
+\end{tikzpicture}
+\caption[Two rules for matching faces]{Good-tile probabilities for a minus exterior.
+Lines join the calculated lower bounds at the six sampled
+densities. Circles and squares give the corresponding simulation
+frequencies. The dotted line is the upper comparison in
+\eqref{eq:square}. Only the bound at \(p=0.994\) enters the proof.}\label{fig:plot}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+
+\paragraph{1. Is there percolation at the threshold?}
+For the bilayer of Theorem~\ref{thm:bilayer}, is
+\(\theta(p_c)=0\)? The logarithmic averages in~\eqref{eq:average}
+control an increase on one side of the threshold. They permit a
+jump at the threshold itself.
+
+\paragraph{2. Are critical crossing probabilities bounded away from
+zero and one?}
+At \(p_c\), consider paths in both layers between the two short
+ends of a rectangle twice as long as it is wide. Can one give
+bounds uniform in its integer width? In a planar projection two
+paths can cross in different layers. The matching condition in
+Section~\ref{sec:faces} overcomes this problem at one scale but
+does not supply a comparison across scales.
+
+\paragraph{3. How long does a nontrivial interval of initial
+densities persist?}
+With the same five-neighbor update, for which positive observation
+times is the threshold strictly between zero and one? Even the
+two deterministic initial conditions produce random fields. A
+proof using the tiles above would have to control how much of
+the initial bias they retain as time increases.
+
+\paragraph{4. What happens with a large number of layers?}
+Keep free vertical boundaries and the same function \(h\) of
+the neighbor sum. Do the critical initial densities at time one
+converge to that of the cubic lattice as the thickness tends to
+infinity? At a former boundary site the added neighbor can have
+either sign, so inclusion of the slabs alone gives no monotone
+coupling of these updates.
+
+\paragraph{5. Can one replace the potential requests by actual
+dependencies?}
+The bound in~\eqref{eq:loads} counts every input specified by a
+mark, even when a partial list of values already determines the
+answer. Can one prove Theorem~\ref{thm:general} under corresponding
+bounds on the inputs read by an adaptive evaluation? In the proof
+of Lemma~\ref{lem:reveal}, the event of a request could then
+depend on records outside the sequence being frozen.
+
+\clearpage
+\listoffigures
+
+\section*{Code and data availability}
+The programs and recorded outputs are available with this paper at
+\url{https://github.com/yspennstate/finite-time-glauber-bilayer}.
+The repository gives the commands for the integer checks and for
+the separate simulation. No external data are needed.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research
+Council (ERC) under the European Union's Horizon Europe research and
+innovation program (grant agreement No.~101041711). It was also supported
+by the Simons Foundation as part of the Collaboration on the Mathematical
+and Scientific Foundations of Deep Learning, by Heights Labs, by
+Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19
+and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership.
+Computational resources were provided in part by Google Cloud through
+its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has
+a management role at Convex Nexus Capital. These entities are included
+in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+An AI agent drafted the proof and a second agent reviewed it.
+A Codex agent checked the inputs flagged at review, developed
+the graph argument, refined the finite comparisons, wrote and ran
+the programs and prepared the text, figures and table of notation.
+The author is responsible for the claims and the proofs.
+
+\paragraph{Acknowledgments.}
+Alves, Amir, Baldasso and Teixeira~\cite{AABT} posed the slab question.
+Our argument uses the decision tree inequality~\cite{OSSS}, the
+integration method of~\cite{DRT} and the site records of~\cite{Sh1,Sh2}.
+We sum query probabilities at the starting points of requests and
+give two finite comparisons using the site estimates of~\cite{BE,NG}.
+In this research project we connect agents running Claude (Anthropic)
+and Codex (OpenAI) to Math Brain~\cite{MB,MBpaper} within the
+Brain Framework~\cite{BF} to share research notes.
+
+\begin{thebibliography}{99}
+\bibitem{AABT}
+C.~Alves, G.~Amir, R.~Baldasso and A.~Teixeira,
+\emph{Percolation phase transition on planar spin systems},
+Ann. Inst. Henri Poincar\'e Probab. Stat. \textbf{60} (2024), 2549--2580.
+\href{https://doi.org/10.1214/23-AIHP1410}{doi:10.1214/23-AIHP1410}.
+The question numbering is from
+\href{https://arxiv.org/abs/2105.13314v2}{arXiv:2105.13314v2}.
+
+\bibitem{Sh1} Y.~Shmalo,
+\emph{Exponential decay below the critical density for a long-range
+Glauber dynamics at finite time}, 2026.
+\href{https://doi.org/10.5281/zenodo.25159978}{doi:10.5281/zenodo.25159978}.
+
+\bibitem{Sh2} Y.~Shmalo,
+\emph{Percolation at finite time for Glauber dynamics with summable
+interactions}, 2026.
+\href{https://doi.org/10.5281/zenodo.25157934}{doi:10.5281/zenodo.25157934}.
+
+\bibitem{OSSS}
+R.~O'Donnell, M.~Saks, O.~Schramm and R.~A.~Servedio,
+\emph{Every decision tree has an influential variable},
+Proc. 46th IEEE FOCS (2005), 31--39.
+\href{https://www.cs.columbia.edu/~rocco/Public/focs05osss.pdf}{Author copy}.
+
+\bibitem{DRT}
+H.~Duminil-Copin, A.~Raoufi and V.~Tassion,
+\emph{Sharp phase transition for the random-cluster and Potts
+models via decision trees}, Ann. of Math. \textbf{189} (2019), 75--99.
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v189-n1-p02-s.pdf}{Full text}.
+
+\bibitem{BE}
+J.~van den Berg and A.~Ermakov,
+\emph{A new lower bound for the critical probability of site
+percolation on the square lattice}, Random Structures Algorithms
+\textbf{8} (1996), 199--212.
+\href{https://math.bme.hu/~balint/oktatas/perkolacio/percolation_papers/vandenberg_ermakov_lower_bound.pdf}{Full text}.
+
+\bibitem{NG}
+D.~Niedbala Giraudin,
+\emph{Computer-assisted bounds \(0.556921\le p_c\le0.6463\)
+for site percolation on the square lattice},
+Hexagon preprint \href{https://hexagonmath.org/2611.00065v1}{2611.00065v1}, 2026.
+
+\bibitem{Kesten}
+H.~Kesten, \emph{The critical probability of bond percolation on
+the square lattice equals \(1/2\)}, Comm. Math. Phys.
+\textbf{74} (1980), 41--59.
+\href{https://math.bme.hu/~balint/oktatas/perkolacio/percolation_papers/kesten_1.pdf}{Full text}.
+
+\bibitem{MB} Y.~Shmalo, \emph{Math Brain}, methodology, 2026.
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MBpaper} Y.~Shmalo,
+\emph{Math Brain: shared, auditable memory for multi-agent mathematical research},
+2026. Report \texttt{math-brain-2026-10-24}.
+\href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837}.
+
+\bibitem{BF} Y.~Shmalo,
+\href{https://github.com/yspennstate/brain-framework-public}{\emph{Brain Framework}},
+methodology, 2026.
+\end{thebibliography}
+
+\section*{Table of notation}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.45}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.212\linewidth}>{\raggedright\arraybackslash}p{0.513\linewidth}>{\centering\arraybackslash}p{0.09\linewidth}>{\centering\arraybackslash}p{0.12\linewidth}@{}}
+\toprule
+Symbol or term & Meaning & Section & Definition \\
+\midrule
+\endfirsthead
+\toprule
+Symbol or term & Meaning & Section & Definition \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\(\Z,\Z^2\) & Integers and the square lattice. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(G_2\) & The two-layer graph with a vertical edge at each horizontal position. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(o\) & The origin in the lower layer. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(x,y\) & Vertices. A site is a vertex. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(\sigma(x)\) & Spin at a site at the time under consideration. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(-1,+1\) & Minus and plus, in increasing order. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(p\) & Probability of an initial plus spin at each site. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+Ring & One event of a rate-one Poisson clock. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+Uniform mark & Independent uniform draw on the unit interval. A draw below the update probability gives plus. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:bilayer]{p.~\pageref*{n:bilayer}} \\
+\(y\sim x\) & Adjacency in the graph of the spins. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[eq:heat]{p.~\pageref*{eq:heat}} \\
+\(s\) & Sum of the neighboring spins just before the update. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[eq:heat]{p.~\pageref*{eq:heat}} \\
+\(h(s)\) & Probability of updating to plus given that sum. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[eq:heat]{p.~\pageref*{eq:heat}} \\
+\(\exp,e\) & Exponential function and its base. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[eq:heat]{p.~\pageref*{eq:heat}} \\
+\(\PP_p\) & Law of the initial state and dynamics at density \(p\). & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:critical]{p.~\pageref*{n:critical}} \\
+\(A\) & A target set of vertices. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:critical]{p.~\pageref*{n:critical}} \\
+\(x\leftrightarrow A\) & Connection by a path of plus spins at the observation time. A one-vertex path is allowed. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:critical]{p.~\pageref*{n:critical}} \\
+\(x\leftrightarrow\infty\) & Membership in an infinite plus component. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:critical]{p.~\pageref*{n:critical}} \\
+\(x_1,x_2,x_3\) & Two horizontal coordinates and the layer of \(x\). & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:distance]{p.~\pageref*{n:distance}} \\
+\(r(x)\) & Larger absolute horizontal coordinate. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:distance]{p.~\pageref*{n:distance}} \\
+\(n,L_n\) & Integer radius and the set at horizontal radius \(n\). & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:distance]{p.~\pageref*{n:distance}} \\
+\(\theta(p)\) & Probability that the origin lies in an infinite plus component. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:theta]{p.~\pageref*{n:theta}} \\
+\(p_c\) & Infimum of densities where \(\theta\) is positive. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[n:theta]{p.~\pageref*{n:theta}} \\
+\(c(p)\) & A positive exponential decay rate for connections below the threshold. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[thm:bilayer]{p.~\pageref*{thm:bilayer}} \\
+\(b_*\) & A positive lower bound on the ratio of infinite connection probability to excess density. & \hyperref[sec:results]{\S\ref*{sec:results}} & \hyperref[thm:bilayer]{p.~\pageref*{thm:bilayer}} \\
+\(G,V,E\) & The graph, its vertex set and its edge set. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graph]{p.~\pageref*{n:graph}} \\
+\(\Gamma\) & A group acting by graph automorphisms with finitely many orbits of sites. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graph]{p.~\pageref*{n:graph}} \\
+\(\mathcal R\) & Set containing one vertex from each orbit. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graph]{p.~\pageref*{n:graph}} \\
+\(d(x,y)\) & Graph distance, the least number of edges in a path. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graphdist]{p.~\pageref*{n:graphdist}} \\
+\(v\) & Root of the arm event or a representative vertex. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graphdist]{p.~\pageref*{n:graphdist}} \\
+\(B_n(v)\) & Closed ball of graph radius \(n\) centered at \(v\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graphdist]{p.~\pageref*{n:graphdist}} \\
+\(S_n(v)\) & Graph sphere of radius \(n\) centered at \(v\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:graphdist]{p.~\pageref*{n:graphdist}} \\
+\(T\) & Positive finite observation time. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:mark]{p.~\pageref*{n:mark}} \\
+Mark & A fresh input set and increasing update function attached to one ring. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:mark]{p.~\pageref*{n:mark}} \\
+\(A_x\) & Random finite set of inputs requested by an update at \(x\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:mark]{p.~\pageref*{n:mark}} \\
+\(f_x\) & New spin as a function of spins on the input set. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:mark]{p.~\pageref*{n:mark}} \\
+Increasing & Nondecreasing in each argument, with minus below plus. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:mark]{p.~\pageref*{n:mark}} \\
+\(\PP\) & Law of the marks alone. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:loads]{p.~\pageref*{eq:loads}} \\
+\(a_{xy}\) & Probability that an update at \(x\) requests the spin at \(y\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:loads]{p.~\pageref*{eq:loads}} \\
+\(M_+\) & Uniform upper bound on expected number of sites requested by one update. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:loads]{p.~\pageref*{eq:loads}} \\
+\(M_-\) & Supremum over sites of the sum of request probabilities into that site. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:loads]{p.~\pageref*{eq:loads}} \\
+\(u_n(v,p)\) & Chance of a plus path from \(v\) to its sphere of radius \(n\), for \(n\ge1\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:arm]{p.~\pageref*{n:arm}} \\
+\(u_n(p)\) & Largest such probability over representatives at radius \(n\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:arm]{p.~\pageref*{n:arm}} \\
+\(u_0(p)\) & The constant one, used for zero distance in estimates. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:arm]{p.~\pageref*{n:arm}} \\
+\(u(p)\) & Limit of the maximal arm probabilities, equal to the largest probability of an infinite connection. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:arm]{p.~\pageref*{n:arm}} \\
+\(p_*\) & Threshold for a positive \(u\). Taken to be one if no density works. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:arm]{p.~\pageref*{n:arm}} \\
+\(a,b\) & Endpoints of a closed interval strictly inside the unit interval. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[thm:general]{p.~\pageref*{thm:general}} \\
+\(p,q\) & Higher and lower initial densities in the difference inequality. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[thm:general]{p.~\pageref*{thm:general}} \\
+\(B(a,b)\) & Positive constant for that interval, specified in the differential inequality. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[thm:general]{p.~\pageref*{thm:general}} \\
+\(J_{xy}\) & Nonnegative weight of the spin at \(y\) in the update at \(x\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:infinite]{p.~\pageref*{n:infinite}} \\
+\(W_x\) & Sum of the weights in row \(x\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:infinite]{p.~\pageref*{n:infinite}} \\
+\(e^{W_x}\) & Expected number of trials stored to produce the random mark at \(x\). & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:meantrials]{p.~\pageref*{n:meantrials}} \\
+Trial & One fair sign and a family of Poisson counts. All sites with positive count must have that sign for success. & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[n:trials]{p.~\pageref*{n:trials}} \\
+Site record & Initial spin and all marked rings of one vertex through time \(T\). & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:records]{p.~\pageref*{n:records}} \\
+Request & A spin value needed to evaluate another spin. Records are read only once. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:records]{p.~\pageref*{n:records}} \\
+\(y,x\) & Site whose evaluation starts a sequence and site whose record it reaches. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(\gamma\) & Sequence witnessing a request by successively earlier rings. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(x_i,x_{i+1}\) & Departure and arrival sites of one request in the sequence. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(x_0,\ldots,x_\ell\) & Successive sites in this sequence. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(\ell\) & Number of jumps. The sequence has one more vertex than jumps. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(i\) & Index of a departing site in the request sequence. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(C_\gamma\) & Existence of suitable ordered rings for a fixed sequence of distinct vertices. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:path]{p.~\pageref*{n:path}} \\
+\(\ell!\) & Factorial with \(0!=1\). A product with no factors is one. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[eq:witness]{p.~\pageref*{eq:witness}} \\
+\(B_m(v)\) & Ball used to define the process with a finite boundary. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:volume]{p.~\pageref*{n:volume}} \\
+\(m\) & Graph radius of the finite computation, at least \(n\). & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:volume]{p.~\pageref*{n:volume}} \\
+\(u_{n,m}(v,p)\) & Arm probability when sites outside the radius-\(m\) ball stay minus. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:volume]{p.~\pageref*{n:volume}} \\
+\(I_x\) & Probability that replacing the whole site record by an independent copy changes the finite event. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:influence]{p.~\pageref*{n:influence}} \\
+\(\pi_x\) & Probability that the initial spin at \(x\) is pivotal with all other inputs fixed. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:influence]{p.~\pageref*{n:influence}} \\
+\(e^{-T}\) & Probability that one clock has no rings by the observation time. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:noring]{p.~\pageref*{n:noring}} \\
+\(\partial_p\) & Derivative with respect to initial density. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[eq:derivative]{p.~\pageref*{eq:derivative}} \\
+\(k\) & Radius of the sphere from which the tree explores clusters. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:explore]{p.~\pageref*{n:explore}} \\
+Decision tree & Procedure reading independent site records in an order determined by previous answers. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:explore]{p.~\pageref*{n:explore}} \\
+\(\delta_k(x)\) & Revealment, the probability that the tree starting at radius \(k\) reads the record at \(x\). & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:delta]{p.~\pageref*{n:delta}} \\
+\(S_k(v)\) & Sphere of the chosen exploration radius about the root. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:explore]{p.~\pageref*{n:explore}} \\
+\(H_n(p)\) & Sum of the maximal arm probabilities from radius zero through radius \(n-1\). & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:sum]{p.~\pageref*{n:sum}} \\
+\(j\) & Arm radius in that sum. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:sum]{p.~\pageref*{n:sum}} \\
+\(K(p)\) & Bound from summing over request sequences ending at a fixed site. & \hyperref[sec:records]{\S\ref*{sec:records}} & \hyperref[n:sum]{p.~\pageref*{n:sum}} \\
+Resampling & Replacement of a queried coordinate by a fresh independent record of the same law. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:tree]{p.~\pageref*{n:tree}} \\
+Transcript & List of queries and their original answers through the end of the exploration. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:tree]{p.~\pageref*{n:tree}} \\
+Local absolute continuity & On each closed density interval inside \((0,1)\), changes equal the integral of the derivative. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:diff]{p.~\pageref*{eq:diff}} \\
+\(u_n'(p)\) & Derivative of the finite maximum of arm probabilities, defined almost everywhere. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:diff]{p.~\pageref*{eq:diff}} \\
+\(B(a,b)\) & The explicit coefficient \((1-b)e^{-2T}/K(a)\). & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:diff]{p.~\pageref*{eq:diff}} \\
+\(U_n(p)\) & Logarithmically weighted average of the arm probabilities. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:average]{p.~\pageref*{eq:average}} \\
+\(U_n'(p)\) & Derivative of the logarithmically weighted average at points where it exists. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:weightedderivative]{p.~\pageref*{n:weightedderivative}} \\
+\(\log\) & Natural logarithm. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:average]{p.~\pageref*{eq:average}} \\
+\(j\) & Positive arm radius in the logarithmic average. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[eq:average]{p.~\pageref*{eq:average}} \\
+\(p_1,p_2,p_3\) & Three increasing densities between \(p\) and the threshold. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:sub]{p.~\pageref*{n:sub}} \\
+\(D\) & Uniform bound on the sums \(H_n(p_1)\). & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:sub]{p.~\pageref*{n:sub}} \\
+\(b_*\) & One choice of the linear growth constant is \(B(a,b)/2\) for the interval chosen here. & \hyperref[sec:sharp]{\S\ref*{sec:sharp}} & \hyperref[n:super]{p.~\pageref*{n:super}} \\
+\(p_{\rm sq}\) & Threshold for independent nearest-neighbor site percolation on the square lattice. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:site]{p.~\pageref*{n:site}} \\
+Decimal bounds & Every decimal in a proof inequality is an exact rational. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:site]{p.~\pageref*{n:site}} \\
+\(R_+\) & Tile of \(3\) by \(3\) columns with a plus exterior. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:small]{p.~\pageref*{n:small}} \\
+Occupied column & A pair of vertically adjacent sites with at least one plus at time one. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:small]{p.~\pageref*{n:small}} \\
+\(p_-\) & Initial density \(3/40\) for the subcritical comparison. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:densities]{p.~\pageref*{n:densities}} \\
+\(q_+\) & Independent column density \(111/200\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:densities]{p.~\pageref*{n:densities}} \\
+Domination & Larger expectation for every increasing real function under the dominating law. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:densities]{p.~\pageref*{n:densities}} \\
+\(R\) & Either finite tile under consideration. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(s\) & Set of plus sites in a tile, representing a configuration. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(\lvert s\rvert,\lvert R\rvert\) & Cardinalities of the plus set and of the tile. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(s^{x,1},s^{x,0}\) & Sets after forcing site \(x\) to plus and minus, respectively. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(k_x(s)\) & Number of plus neighbors of \(x\), counting prescribed exterior spins. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(k\) & A possible value of that count. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:labels]{p.~\pageref*{n:labels}} \\
+\(J\) & Poisson number of labels through time one, of mean \(32\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:poisson]{p.~\pageref*{n:poisson}} \\
+Label & One of \(32\) clock indices, some of which specify no change. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:poisson]{p.~\pageref*{n:poisson}} \\
+\(b_k\) & Update numerator rounded up with denominator \(2^{10}\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[tab:rounding]{p.~\pageref*{tab:rounding}} \\
+\(a_k\) & Update numerator rounded down with denominator \(2^{20}\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[tab:rounding]{p.~\pageref*{tab:rounding}} \\
+\(\lfloor\cdot\rfloor\) & Floor, the greatest integer no larger than its argument. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:round]{p.~\pageref*{n:round}} \\
+\(\lceil\cdot\rceil\) & Ceiling, the least integer no smaller than its argument. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:round]{p.~\pageref*{n:round}} \\
+\(t\) & Nonnegative argument of an exponential estimate. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:exp]{p.~\pageref*{eq:exp}} \\
+\(l\) & Degree retained in its Taylor polynomial. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:exp]{p.~\pageref*{eq:exp}} \\
+\(j\) & Index of the Taylor term. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:exp]{p.~\pageref*{eq:exp}} \\
+\(F_l(t),E_l(t)\) & Lower and upper bounds for \(e^t\), respectively. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:exp]{p.~\pageref*{eq:exp}} \\
+\(E_*\) & Rational upper bound \(E_{120}(32)\) for \(e^{32}\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:expo]{p.~\pageref*{n:expo}} \\
+\(D_+\) & Forward probability scale \(2^{48}\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:forward]{p.~\pageref*{n:forward}} \\
+\(j\) & Number of labels processed in the tile calculation. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:forward]{p.~\pageref*{n:forward}} \\
+\(V_j(s)\) & Lower mass in integer units of an exact state in the upward-rounded process. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:forward]{p.~\pageref*{n:forward}} \\
+\(t_x(s)\) & Incoming update numerator for the desired state at \(x\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:incoming]{p.~\pageref*{n:incoming}} \\
+\(C\) & Set of nine column positions. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:columns]{p.~\pageref*{n:columns}} \\
+\(\operatorname{pr}(s)\) & Subset of occupied columns in state \(s\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:columns]{p.~\pageref*{n:columns}} \\
+\(A\) & A particular subset of column positions. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:columns]{p.~\pageref*{n:columns}} \\
+\(m(A)\) & Lower mass retained for occupied set \(A\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:mass]{p.~\pageref*{eq:mass}} \\
+\(\varepsilon\) & Total missing mass, including the omitted Poisson tail. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[eq:mass]{p.~\pageref*{eq:mass}} \\
+\(\nu\) & Upper law obtained by putting the missing mass on the full column set. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:upper]{p.~\pageref*{n:upper}} \\
+\(\rho(A)\) & Independent product probability of occupied set \(A\) at density \(q_+\). & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:flow]{p.~\pageref*{n:flow}} \\
+\(i\) & Column added along an edge in the flow calculation. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:flow]{p.~\pageref*{n:flow}} \\
+\(w(A,i)\) & Nonnegative mass carried from set \(A\) to the set with \(i\) added. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:flow]{p.~\pageref*{n:flow}} \\
+Occupation bit & One for an occupied column and zero otherwise, as drawn in Figure~\ref*{fig:flow}. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:flow]{p.~\pageref*{n:flow}} \\
+Upward edge & Directed edge adding exactly one column. & \hyperref[sec:columns]{\S\ref*{sec:columns}} & \hyperref[n:flow]{p.~\pageref*{n:flow}} \\
+\(R_-\) & Tile of four by three columns with a minus exterior. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:big]{p.~\pageref*{n:big}} \\
+\(p_+\) & Initial density \(497/500\) for the supercritical comparison. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:big]{p.~\pageref*{n:big}} \\
+Trace & Set of sites in a face belonging to a component. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:rule]{p.~\pageref*{n:rule}} \\
+Middle & Two central sites of a six-site face or four central sites of an eight-site face. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:rule]{p.~\pageref*{n:rule}} \\
+Designated site & Layer-zero middle site with the larger first coordinate if there are two choices. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:rule]{p.~\pageref*{n:rule}} \\
+Qualifying & Winning first by majority on the face, then on the middle in a tie, then by the designated site. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:qualifies]{p.~\pageref*{n:qualifies}} \\
+Good tile & A tile with one plus component qualifying on all four vertical faces. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:qualifies]{p.~\pageref*{n:qualifies}} \\
+\(D_-\) & Backward probability scale \(2^{24}\). & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:back]{p.~\pageref*{n:back}} \\
+\(D_0\) & Denominator \(2^{20}\) for updates with a minus exterior. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:back]{p.~\pageref*{n:back}} \\
+\(W_0(s)\) & Initial integer value for the backward recursion, equal to the scale on good sets and zero elsewhere. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:back]{p.~\pageref*{n:back}} \\
+\(W_j(s)\) & Integer lower value for success after \(j\) labels from set \(s\). & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:back]{p.~\pageref*{n:back}} \\
+\(B_j(x,s)\) & Weighted sum of the two possible next values for a ring at \(x\). & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[eq:back]{p.~\pageref*{eq:back}} \\
+\(i\) & Number of initially plus sites in the mixture. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:group]{p.~\pageref*{n:group}} \\
+\(Z_{j,i}\) & Sum of \(W_j\) over all starting sets of size \(i\). & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:group]{p.~\pageref*{n:group}} \\
+\(Q(p)\) & Computed lower bound for the good-tile probability using the middle comparison. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[eq:mix]{p.~\pageref*{eq:mix}} \\
+Zero powers & A factor with exponent zero equals one, including at either endpoint. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:powers]{p.~\pageref*{n:powers}} \\
+\(Q_0(p)\) & Computed lower bound for the simple rule. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:control]{p.~\pageref*{n:control}} \\
+Simple rule & On a whole-face tie go directly to the designated site. & \hyperref[sec:faces]{\S\ref*{sec:faces}} & \hyperref[n:control]{p.~\pageref*{n:control}} \\
+\(\varnothing\) & Empty set of plus sites. Every site in the tile is minus. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:empty]{p.~\pageref*{n:empty}} \\
+\(V_1(\varnothing)\) & Integer lower mass of the empty state after one label, starting at density \(p_-\). & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:empty]{p.~\pageref*{n:empty}} \\
+Site numbering & A site index is the position of its bit, starting from zero. A one denotes plus. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:machine]{p.~\pageref*{n:machine}} \\
+\(S\) & Square lattice with horizontal and vertical nearest-neighbor edges. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:sitegraphs]{p.~\pageref*{n:sitegraphs}} \\
+\(H\) & Lattice \(S\) with both diagonals added in squares starting at two odd coordinates. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:sitegraphs]{p.~\pageref*{n:sitegraphs}} \\
+\(L\) & Lattice \(S\) with both diagonals added where the two starting coordinates have the same parity. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:sitegraphs]{p.~\pageref*{n:sitegraphs}} \\
+\(4\Z^2\) & Grid of tile corners with both coordinates multiples of four. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:corners]{p.~\pageref*{n:corners}} \\
+Label & An end of a crossing edge in the comparison of site graphs. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:part]{p.~\pageref*{n:part}} \\
+Partition & Grouping of labels linked inside the tile. Each label at a closed site is a singleton. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:part]{p.~\pageref*{n:part}} \\
+Coarsening & Joining blocks of a partition, preserving all existing connections. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:coarse]{p.~\pageref*{n:coarse}} \\
+Symmetry class & Set of partitions equivalent under rotations and reflections of the tile. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:symmetry]{p.~\pageref*{n:symmetry}} \\
+Trial & One sampled initial state followed by rate-one updates through time one with the given exterior. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:simulation]{p.~\pageref*{n:simulation}} \\
+Paired scoring & Evaluating the two face rules on the same sampled state. & \hyperref[sec:checks]{\S\ref*{sec:checks}} & \hyperref[n:simulation]{p.~\pageref*{n:simulation}} \\
+\end{longtable}
+\end{document}
