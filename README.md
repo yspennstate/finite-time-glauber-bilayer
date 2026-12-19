@@ -1,8 +1,8 @@
 # Sharpness in the initial density for finite-time Glauber percolation on a bilayer
 
-Yitzchak Shmalo · December 2026
+After one unit of Glauber dynamics on two coupled square lattices, how sharply does the chance of an infinite plus cluster change with the initial density?
 
-[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Table of notation](main.pdf#page=17)
+[Read the preprint](main.pdf) · [LaTeX source](main.tex) · [Table of notation](main.pdf#page=17) · [Zenodo record](https://doi.org/10.5281/zenodo.25399135)
 
 ## Abstract
 
@@ -61,3 +61,7 @@ At density 0.994 the middle rule succeeds in 646,620 trials and the simple rule 
 ## Typesetting
 
 The release PDF was built from [main.tex](main.tex) with Tectonic 0.17.0 using `tectonic --only-cached --untrusted main.tex` and an available local bundle. The figures are drawn in TikZ inside that file. The notation table links each entry to its section and its definition. The [destination map](main.notation.json) belongs to the supplied PDF.
+
+## Further reading
+
+[Math Brain research atlas](https://yspennstate.github.io/math-brain/) · [Personal website](https://yspennstate.github.io/)
